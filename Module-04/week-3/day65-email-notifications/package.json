@@ -1,0 +1,9 @@
+{
+  "name": "day65-email-notifications",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Day 65 Node.js email and notifications mini-project",
+  "type": "commonjs",
+  "scripts": {"start":"node src/server.js", "test":"node --test", "demo:broken":"MAILER_MODE=broken node src/server.js"},
+  "engines": {"node": ">=18"}
+}

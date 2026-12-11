@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "Day 65 - Email & Notifications API",
+    "_postman_id": "d65-email-notifications-api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Requests and assertions for the supplied Node.js Day 65 project."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health returns 200', () => pm.response.to.have.status(200));",
+              "pm.test('Status is ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"owner\": {\n    \"name\": \"Bard\",\n    \"email\": \"bard@example.com\"\n  },\n  \"restaurantName\": \"Yod Abyssinia\",\n  \"deliveryArea\": \"Bole\",\n  \"lines\": [\n    {\n      \"name\": \"Doro Wat\",\n      \"quantity\": 2,\n      \"priceSantim\": 12000\n    },\n    {\n      \"name\": \"Injera\",\n      \"quantity\": 1,\n      \"priceSantim\": 3000\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/orders"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Order total is 27000 santim', () => pm.expect(body.order.totalSantim).to.eql(27000));",
+              "pm.environment.set('orderId', body.order.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Get order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/{{orderId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order retrieved', () => pm.response.to.have.status(200));",
+              "pm.test('Owner email is correct', () => pm.expect(pm.response.json().order.owner.email).to.eql('bard@example.com'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Update status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PREPARING\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/orders/{{orderId}}/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status updated', () => pm.response.to.have.status(200));",
+              "pm.test('Status is PREPARING', () => pm.expect(pm.response.json().order.status).to.eql('PREPARING'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Unknown order",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/orders/does-not-exist"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Unknown order returns 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Invalid order quantity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"owner\": {\n    \"name\": \"Bard\",\n    \"email\": \"bard@example.com\"\n  },\n  \"restaurantName\": \"Yod Abyssinia\",\n  \"deliveryArea\": \"Bole\",\n  \"lines\": [\n    {\n      \"name\": \"Tea\",\n      \"quantity\": 0,\n      \"priceSantim\": 1000\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/orders"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid quantity returns 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation error is returned', () => pm.expect(pm.response.json().error).to.include('Each line'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
