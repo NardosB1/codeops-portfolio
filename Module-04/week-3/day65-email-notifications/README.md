@@ -50,8 +50,8 @@ npm test
 ```
 
 ## Important design notes
-- The project is a standalone Node.js HTTP server, not a NestJS application, because no capstone repository or starter code was attached. The architecture follows the assignment's Nest-style service boundaries and can be ported into Nest providers/controllers.
-- The course's TypeScript `MailerService` interface is represented by a documented JavaScript contract: implementations expose one `send()` method.
+- The project is a standalone Node.js HTTP server, not a NestJS application. The architecture follows the assignment's Nest-style service boundaries and can be ported into Nest providers/controllers.
+- The `MailerService` interface is represented by a documented JavaScript contract: implementations expose one `send()` method.
 - `ConsoleMailerService` masks the address in logs and writes HTML to `./tmp/mail`. The plain-text alternative is still included in the message contract.
 - `NotificationsService` builds content. `OrderService` invokes it after saving the order. The HTTP route never mentions email.
 - The recipient is `order.owner.email`; a top-level request `email` field is ignored.
